@@ -207,6 +207,15 @@ html{font-size:118%}
 }
 
 #vLine{max-width:560px;margin:0 auto}
+.lbpick.empty{display:none}
+.lbhint{margin:0;color:var(--mut);font-size:.9rem}
+@media(min-width:900px){
+#vLine{max-width:1060px}
+.lbwrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);grid-template-areas:"top pick" "count pick" "pitch pick" "act pick";column-gap:24px;align-items:start}
+.lbtop{grid-area:top}.lbcount{grid-area:count}.pitch{grid-area:pitch}.lbact{grid-area:act}
+.lbpick{grid-area:pick;margin-top:10px;position:sticky;top:12px;max-height:calc(100vh - 40px);overflow-y:auto}
+.lbpick.empty{display:block}
+}
 .lbtop{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:10px 0}
 .lbtop select{min-width:0;padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.9rem}
 .lbcount{font-size:.85rem;color:var(--mut);margin:0 0 8px}
@@ -268,11 +277,13 @@ html{font-size:118%}
 </section>
 <section id="vLine" hidden>
 <p class="sub">Pick the Aston Villa XI you would start. Choose a match and a formation, then tap a spot on the pitch to pick a player.</p>
+<div class="lbwrap">
 <div class="lbtop"><select id="lbMatch" aria-label="Match"></select><select id="lbForm" aria-label="Formation"></select></div>
 <div class="lbcount" id="lbCount"></div>
 <div class="pitch" id="lbPitch"></div>
-<div class="lbpick" id="lbPick" hidden></div>
+<div class="lbpick empty" id="lbPick"></div>
 <div class="lbact"><button id="lbClear">Clear</button><button id="lbShare" class="pri">Share my XI</button></div>
+</div>
 </section>
 <section id="vChat" hidden>
 <p class="sub">Talk about the game with other fans. Keep it friendly and about the football.</p>
@@ -518,7 +529,8 @@ function lbRender(){
  var c=lb.slots.filter(Boolean).length;
  document.getElementById("lbCount").textContent=c+" of 11 picked · "+lb.form;
  var pk_=document.getElementById("lbPick");
- if(lb.sel<0){pk_.hidden=true;pk_.innerHTML="";return}
+ if(lb.sel<0){pk_.hidden=false;pk_.className="lbpick empty";pk_.innerHTML='<p class="lbhint">Tap a spot on the pitch, then choose a player here.</p>';return}
+ pk_.className="lbpick";
  var g=pos[lb.sel].g,groups=lb.tab==="ALL"?["GK","DF","MF","FW"]:[lb.tab];
  var ph='<h3>Pick a '+LB_GN[g]+'</h3><div class="lbpt">';
  ["ALL","GK","DF","MF","FW"].forEach(function(t){ph+='<button data-g="'+t+'"'+(lb.tab===t?' class="on"':"")+">"+(t==="ALL"?"All":t)+"</button>"});
