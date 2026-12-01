@@ -232,6 +232,7 @@ html{font-size:118%}
 .lbs .nm{display:block;margin-top:2px;font-size:.66rem;font-weight:700;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.8);overflow-wrap:anywhere}
 .lbpick{background:var(--card);border-radius:12px;padding:12px;margin-top:12px}
 .lbpick h3{margin:0 0 8px;font-size:.95rem}
+.lbq{width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
 .lbpt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .lbpt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:.8rem;cursor:pointer}
 .lbpt button.on{background:var(--claret);border-color:var(--claret);color:#fff}
@@ -466,7 +467,8 @@ function showView(v){
 var LB_SQUAD={GK:["Suzuki","Bizot","Wright"],DF:["Cash","Wan-Bissaka","Harwood-Bellis","Lindelöf","Torres","Maatsen","Mings","Cisse"],MF:["Kamara","Gomes","Goretzka","McGinn","Manzambi","Buendia","Barkley","Bogarde"],FW:["Jackson","Alysson","Mbaye","Abraham","Madjo","Garnacho","Hemmings"]};
 var LB_F={"4-2-3-1":[4,2,3,1],"4-3-3":[4,3,3],"4-4-2":[4,4,2],"4-1-4-1":[4,1,4,1],"4-5-1":[4,5,1],"3-5-2":[3,5,2],"3-4-3":[3,4,3],"5-3-2":[5,3,2]};
 var LB_GN={GK:"goalkeeper",DF:"defender",MF:"midfielder",FW:"forward"};
-var lb={key:"",form:"4-2-3-1",slots:[],sel:-1,tab:"ALL",ready:false};
+var lb={key:"",form:"4-2-3-1",slots:[],sel:-1,tab:"ALL",q:"",ready:false};
+function lbNorm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function lbDn(n){return n==="Buendia"?"Buendía":n}
 function lbUp(){return F.filter(function(x){return x.length<7}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}).slice(0,6)}
 function lbDate(d){try{return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}catch(e){return d}}
@@ -498,13 +500,18 @@ function lbInit(){
  fs.onchange=function(){lb.form=fs.value;lbSave();lbRender()};
  document.getElementById("lbClear").onclick=function(){for(var i=0;i<11;i++)lb.slots[i]="";lb.sel=-1;lbSave();lbRender()};
  document.getElementById("lbShare").onclick=lbShare;
- document.getElementById("lbPitch").onclick=function(e){var b=e.target.closest(".lbs");if(!b)return;var i=+b.getAttribute("data-i");lb.sel=lb.sel===i?-1:i;lb.tab="ALL";lbRender()};
+ document.getElementById("lbPitch").onclick=function(e){var b=e.target.closest(".lbs");if(!b)return;var i=+b.getAttribute("data-i");lb.sel=lb.sel===i?-1:i;lb.tab="ALL";lb.q="";lbRender()};
  document.getElementById("lbPick").onclick=function(e){
   var t=e.target.closest(".lbpt button");if(t){lb.tab=t.getAttribute("data-g");lbRender();return}
   var p=e.target.closest(".lbp");if(!p||lb.sel<0)return;
   if(p.getAttribute("data-rm")){lb.slots[lb.sel]="";lb.sel=-1}
   else lbAssign(p.getAttribute("data-n"));
   lbSave();lbRender();
+ };
+ document.getElementById("lbPick").oninput=function(e){
+  if(!e.target.classList.contains("lbq"))return;
+  lb.q=e.target.value;lbRender();
+  var q=document.querySelector("#lbPick .lbq");if(q){q.focus();var l=q.value.length;try{q.setSelectionRange(l,l)}catch(x){}}
  };
  lbLoad();fs.value=lb.form;lb.ready=true;
 }
@@ -514,7 +521,7 @@ function lbAssign(n){
  lb.slots[i]=n;
  lb.sel=-1;
  for(var k=1;k<=11;k++){var c=(i+k)%11;if(!lb.slots[c]){lb.sel=c;break}}
- lb.tab="ALL";
+ lb.tab="ALL";lb.q="";
 }
 function lbPic(n){var u=pics[pk(n)];return u&&/^(https?:\/\/|(players|teams)\/[\w.-]+$)/.test(u)?u:""}
 function lbRender(){
@@ -532,14 +539,17 @@ function lbRender(){
  if(lb.sel<0){pk_.hidden=false;pk_.className="lbpick empty";pk_.innerHTML='<p class="lbhint">Tap a spot on the pitch, then choose a player here.</p>';return}
  pk_.className="lbpick";
  var g=pos[lb.sel].g,groups=lb.tab==="ALL"?["GK","DF","MF","FW"]:[lb.tab];
- var ph='<h3>Pick a '+LB_GN[g]+'</h3><div class="lbpt">';
+ var ph='<h3>Pick a '+LB_GN[g]+'</h3><input class="lbq" type="search" placeholder="Search players" aria-label="Search players" autocomplete="off" value="'+lb.q.replace(/"/g,"&quot;")+'"><div class="lbpt">';
  ["ALL","GK","DF","MF","FW"].forEach(function(t){ph+='<button data-g="'+t+'"'+(lb.tab===t?' class="on"':"")+">"+(t==="ALL"?"All":t)+"</button>"});
  ph+='</div><div class="lbg">';
- var order=lb.tab==="ALL"?[g].concat(["GK","DF","MF","FW"].filter(function(x){return x!==g})):groups;
+ var qn=lbNorm(lb.q.trim());
+ var order=qn||lb.tab==="ALL"?[g].concat(["GK","DF","MF","FW"].filter(function(x){return x!==g})):groups;
  order.forEach(function(gr){LB_SQUAD[gr].forEach(function(n){
+  if(qn&&lbNorm(lbDn(n)).indexOf(qn)<0&&lbNorm(n).indexOf(qn)<0)return;
   ph+='<button class="lbp'+(lb.slots.indexOf(n)>=0?" used":"")+'" data-n="'+n+'"><span class="pw">'+phHtml(n)+'</span>'+lbDn(n)+'</button>';
  })});
  if(lb.slots[lb.sel])ph+='<button class="lbp rm" data-rm="1"><span class="pw" style="background:none;font-size:1.6rem;line-height:44px">×</span>Remove</button>';
+ if(qn&&ph.indexOf('data-n=')<0)ph+='<p class="lbhint" style="grid-column:1/-1">No players match.</p>';
  ph+='</div>';
  pk_.innerHTML=ph;pk_.hidden=false;
 }
