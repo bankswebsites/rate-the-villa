@@ -258,7 +258,7 @@ html{font-size:118%}
 .lbp .pw svg{position:absolute;inset:0;width:100%;height:100%}
 .lbp.used{opacity:.5}
 .lbp.rm{border-color:var(--l);color:var(--l)}
-.lbact{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.lbact{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:12px}
 .lbact button{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
 .lbact .pri{background:var(--claret);border-color:var(--claret);color:#fff;font-weight:700}
 @media(max-width:560px){.top{flex-wrap:wrap}.top .tabs{width:100%}.top .tabs button{flex:1;padding:9px 6px;font-size:.95rem}}
@@ -301,7 +301,7 @@ html{font-size:118%}
 <div class="pitch" id="lbPitch"></div>
 <div class="lbpick empty" id="lbPick"></div>
 </div>
-<div class="lbact"><button id="lbClear">Clear</button><button id="lbShare" class="pri">Share my XI</button></div>
+<div class="lbact"><button id="lbClear">Clear</button><button id="lbSaveImg">Save image</button><button id="lbShare" class="pri">Share my XI</button></div>
 </div>
 </section>
 <section id="vChat" hidden>
@@ -517,7 +517,7 @@ function lbInit(){
  ms.onchange=function(){lb.key=ms.value;lbLoad();fs.value=lb.form;lbRender()};
  fs.onchange=function(){lb.form=fs.value;lbSave();lbRender()};
  document.getElementById("lbClear").onclick=function(){for(var i=0;i<11;i++)lb.slots[i]="";lb.sel=-1;lbSave();lbRender()};
- document.getElementById("lbShare").onclick=lbShare;
+ document.getElementById("lbShare").onclick=function(){lbShare()};document.getElementById("lbSaveImg").onclick=function(){lbShare(true)};
  document.getElementById("lbPitch").onclick=function(e){var b=e.target.closest(".lbs");if(!b)return;var i=+b.getAttribute("data-i");lb.sel=lb.sel===i?-1:i;lb.tab="ALL";lb.q="";lbRender()};
  document.getElementById("lbPick").onclick=function(e){
   if(e.target.closest(".lbx")){lb.sel=-1;lb.q="";lbRender();return}
@@ -573,15 +573,16 @@ function lbRender(){
  pk_.innerHTML=ph;pk_.hidden=false;
 }
 function lbLoadImg(u){return new Promise(function(res){if(!u)return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=u})}
-async function lbShare(){
- var pos=lbPos(),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+async function lbShare(saveOnly){
+ var pos=lbPos(),W=1080,H=saveOnly?Math.round(1080*88/68):1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
  var x=cv.getContext("2d");
  var imgs=await Promise.all(lb.slots.map(function(n){return lbLoadImg(n?lbPic(n):"")}));
- var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a1030");g.addColorStop(1,"#15101a");x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle="#fff";x.textAlign="center";x.font="700 54px Arial, sans-serif";x.fillText("My Aston Villa XI",W/2,92);
+ x.textAlign="center";
+ if(!saveOnly){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a1030");g.addColorStop(1,"#15101a");x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle="#fff";x.font="700 54px Arial, sans-serif";x.fillText("My Aston Villa XI",W/2,92);}
  var ms=document.getElementById("lbMatch"),lab=ms.options[ms.selectedIndex]?ms.options[ms.selectedIndex].textContent:"";
- x.font="400 34px Arial, sans-serif";x.fillStyle="#cfc6d6";x.fillText(lab+" · "+lb.form,W/2,146);
- var px=60,py=180,pw=W-120,ph=1030;
+ if(!saveOnly){x.font="400 34px Arial, sans-serif";x.fillStyle="#cfc6d6";x.fillText(lab+" · "+lb.form,W/2,146)}
+ var px=saveOnly?0:60,py=saveOnly?0:180,pw=saveOnly?W:W-120,ph=saveOnly?H:1030;
  x.save();x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,28):x.rect(px,py,pw,ph);x.clip();
  for(var s=0;s<9;s++){x.fillStyle=s%2?"#2a7236":"#2f7d3c";x.fillRect(px,py+s*ph/9,pw,ph/9+1)}
  x.strokeStyle="rgba(255,255,255,.5)";x.lineWidth=4;x.strokeRect(px+2,py+2,pw-4,ph-4);
@@ -598,11 +599,11 @@ async function lbShare(){
   x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=5;x.strokeStyle=n?"#fff":"rgba(255,255,255,.5)";x.stroke();
   if(n){x.font="700 26px Arial, sans-serif";x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=6;x.fillText(lbDn(n),cx,cy+r+32);x.shadowBlur=0}
  }
- x.fillStyle="#cfc6d6";x.font="400 32px Arial, sans-serif";x.fillText("Build yours at ratethevilla.com",W/2,H-52);
+ if(!saveOnly){x.fillStyle="#cfc6d6";x.font="400 32px Arial, sans-serif";x.fillText("Build yours at ratethevilla.com",W/2,H-52)}
  cv.toBlob(async function(b){
   if(!b)return;
   var file=new File([b],"my-villa-xi.png",{type:"image/png"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"My Aston Villa XI — ratethevilla.com"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{if(!saveOnly&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"My Aston Villa XI — ratethevilla.com"});return}}catch(e){if(e&&e.name==="AbortError")return}
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="my-villa-xi.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
  },"image/png");
 }
