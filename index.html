@@ -208,9 +208,23 @@ html{font-size:118%}
 
 #vLine{max-width:560px;margin:0 auto}
 .lbpick.empty{display:none}
+.lbx{float:right;border:0;background:var(--bg);color:var(--fg);width:30px;height:30px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer}
+@media(max-width:899px){
+.lbstage{position:relative}
+.lbpick{position:absolute;left:5%;right:5%;margin:0;max-height:68%;overflow-y:auto;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.55);border:1px solid var(--line);background:rgba(36,27,44,.97);padding:10px}
+.lbpick.up{top:3%}
+.lbpick.down{bottom:3%}
+.lbpick .lbg{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.lbpick .lbp{padding:4px 2px;font-size:.7rem}
+.lbpick .lbp .pw{width:38px;height:38px}
+.lbpick .lbpt{margin-bottom:8px}
+.lbpick .lbq{padding:8px 10px;margin-bottom:8px}
+}
 .lbhint{margin:0;color:var(--mut);font-size:.9rem}
 @media(min-width:900px){
 #vLine{max-width:1060px}
+.lbstage{display:contents}
+.lbx{display:none}
 .lbwrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);grid-template-areas:"top pick" "count pick" "pitch pick" "act pick";column-gap:24px;align-items:start}
 .lbtop{grid-area:top}.lbcount{grid-area:count}.pitch{grid-area:pitch}.lbact{grid-area:act}
 .lbpick{grid-area:pick;margin-top:10px;position:sticky;top:12px;max-height:calc(100vh - 40px);overflow-y:auto}
@@ -281,8 +295,10 @@ html{font-size:118%}
 <div class="lbwrap">
 <div class="lbtop"><select id="lbMatch" aria-label="Match"></select><select id="lbForm" aria-label="Formation"></select></div>
 <div class="lbcount" id="lbCount"></div>
+<div class="lbstage">
 <div class="pitch" id="lbPitch"></div>
 <div class="lbpick empty" id="lbPick"></div>
+</div>
 <div class="lbact"><button id="lbClear">Clear</button><button id="lbShare" class="pri">Share my XI</button></div>
 </div>
 </section>
@@ -502,6 +518,7 @@ function lbInit(){
  document.getElementById("lbShare").onclick=lbShare;
  document.getElementById("lbPitch").onclick=function(e){var b=e.target.closest(".lbs");if(!b)return;var i=+b.getAttribute("data-i");lb.sel=lb.sel===i?-1:i;lb.tab="ALL";lb.q="";lbRender()};
  document.getElementById("lbPick").onclick=function(e){
+  if(e.target.closest(".lbx")){lb.sel=-1;lb.q="";lbRender();return}
   var t=e.target.closest(".lbpt button");if(t){lb.tab=t.getAttribute("data-g");lbRender();return}
   var p=e.target.closest(".lbp");if(!p||lb.sel<0)return;
   if(p.getAttribute("data-rm")){lb.slots[lb.sel]="";lb.sel=-1}
@@ -537,9 +554,9 @@ function lbRender(){
  document.getElementById("lbCount").textContent=c+" of 11 picked · "+lb.form;
  var pk_=document.getElementById("lbPick");
  if(lb.sel<0){pk_.hidden=false;pk_.className="lbpick empty";pk_.innerHTML='<p class="lbhint">Tap a spot on the pitch, then choose a player here.</p>';return}
- pk_.className="lbpick";
+ pk_.className="lbpick "+(pos[lb.sel].y>50?"up":"down");
  var g=pos[lb.sel].g,groups=lb.tab==="ALL"?["GK","DF","MF","FW"]:[lb.tab];
- var ph='<h3>Pick a '+LB_GN[g]+'</h3><input class="lbq" type="search" placeholder="Search players" aria-label="Search players" autocomplete="off" value="'+lb.q.replace(/"/g,"&quot;")+'"><div class="lbpt">';
+ var ph='<h3>Pick a '+LB_GN[g]+'<button class="lbx" aria-label="Close">×</button></h3><input class="lbq" type="search" placeholder="Search players" aria-label="Search players" autocomplete="off" value="'+lb.q.replace(/"/g,"&quot;")+'"><div class="lbpt">';
  ["ALL","GK","DF","MF","FW"].forEach(function(t){ph+='<button data-g="'+t+'"'+(lb.tab===t?' class="on"':"")+">"+(t==="ALL"?"All":t)+"</button>"});
  ph+='</div><div class="lbg">';
  var qn=lbNorm(lb.q.trim());
