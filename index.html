@@ -371,7 +371,7 @@ function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=c
 function gwOf(m){
  if(m.c==="UCL")return "";
  if(!Object.keys(GW).length)gwInit();
- for(var i=0;i<F.length;i++){var x=F[i];if(x[2]===OC[m.id]&&x[5]==="PL"&&x[6])return GW[x[0]]?" · GW"+GW[x[0]]:""}
+ for(var i=0;i<F.length;i++){var x=F[i];if(x[2]===OC[m.id]&&x[5]==="PL"&&(x[6]||x[0]<=new Date().toISOString().slice(0,10)))return GW[x[0]]?" · GW"+GW[x[0]]:""}
  return "";
 }
 function statBoxes(){
