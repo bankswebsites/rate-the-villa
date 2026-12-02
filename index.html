@@ -602,8 +602,8 @@ async function lbShare(saveOnly){
  if(!saveOnly){x.fillStyle="#cfc6d6";x.font="400 32px Arial, sans-serif";x.fillText("Build yours at ratethevilla.com",W/2,H-52)}
  cv.toBlob(async function(b){
   if(!b)return;
-  var file=new File([b],"my-villa-xi.png",{type:"image/png"});
-  try{if(!saveOnly&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"My Aston Villa XI — ratethevilla.com"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  var file=new File([b],saveOnly?"my-villa-pitch.png":"my-villa-xi.png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share(saveOnly?{files:[file]}:{files:[file],text:"My Aston Villa XI — ratethevilla.com"});return}}catch(e){if(e&&e.name==="AbortError")return}
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="my-villa-xi.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
  },"image/png");
 }
