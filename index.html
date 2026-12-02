@@ -237,6 +237,7 @@ html{font-size:118%}
 .pitch i{position:absolute;border:2px solid rgba(255,255,255,.5);pointer-events:none}
 .pitch .hl{left:0;right:0;top:50%;border-width:2px 0 0;height:0}
 .pitch .wm{left:50%;top:50%;transform:translate(-50%,-50%);border:0;font:700 .62rem system-ui,sans-serif;letter-spacing:.02em;color:#670e36;white-space:nowrap;background:rgba(255,255,255,.88);padding:2px 7px;border-radius:99px;font-size:.6rem;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pitch .pimg,.lbp .pimg{transform:scale(1.5);transform-origin:50% 10%}
 .pitch .cc{left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
 .pitch .bt{left:22%;right:22%;top:0;height:15%;border-top:0}
 .pitch .bb{left:22%;right:22%;bottom:0;height:15%;border-bottom:0}
@@ -592,7 +593,7 @@ async function lbShare(){
  for(var i=0;i<pos.length;i++){
   var cx=px+pw*pos[i].x/100,cy=py+ph*pos[i].y/100,r=50,n=lb.slots[i];
   x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle="rgba(0,0,0,.4)";x.fill();x.clip();
-  if(imgs[i]){var im=imgs[i],sc=Math.max(2*r/im.width,2*r/im.height),dw=im.width*sc,dh=im.height*sc;x.drawImage(im,cx-dw/2,cy-r,dw,dh)}
+  if(imgs[i]){var im=imgs[i],sc=Math.max(2*r/im.width,2*r/im.height),z=1.5,dw=im.width*sc*z,dh=im.height*sc*z;x.drawImage(im,cx-dw/2,cy-r-.2*r*(z-1),dw,dh)}
   x.restore();
   x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=5;x.strokeStyle=n?"#fff":"rgba(255,255,255,.5)";x.stroke();
   if(n){x.font="700 26px Arial, sans-serif";x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=6;x.fillText(lbDn(n),cx,cy+r+32);x.shadowBlur=0}
