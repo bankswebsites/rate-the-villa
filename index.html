@@ -236,7 +236,7 @@ html{font-size:118%}
 .pitch{position:relative;width:100%;aspect-ratio:68/88;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,#2f7d3c 0,#2f7d3c 11.11%,#2a7236 11.11%,#2a7236 22.22%);border:2px solid rgba(255,255,255,.55)}
 .pitch i{position:absolute;border:2px solid rgba(255,255,255,.5);pointer-events:none}
 .pitch .hl{left:0;right:0;top:50%;border-width:2px 0 0;height:0}
-.pitch .wm{left:50%;top:50%;transform:translate(-50%,-50%);border:0;font:700 .58rem system-ui,sans-serif;letter-spacing:.02em;color:#7a1236;white-space:nowrap;text-shadow:0 0 3px rgba(255,255,255,.25)}
+.pitch .wm{left:50%;top:50%;transform:translate(-50%,-50%);border:0;font:700 .62rem system-ui,sans-serif;letter-spacing:.02em;color:#670e36;white-space:nowrap;background:rgba(255,255,255,.88);padding:2px 7px;border-radius:99px;font-size:.6rem;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .pitch .cc{left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
 .pitch .bt{left:22%;right:22%;top:0;height:15%;border-top:0}
 .pitch .bb{left:22%;right:22%;bottom:0;height:15%;border-bottom:0}
@@ -586,7 +586,7 @@ async function lbShare(){
  x.strokeStyle="rgba(255,255,255,.5)";x.lineWidth=4;x.strokeRect(px+2,py+2,pw-4,ph-4);
  x.beginPath();x.moveTo(px,py+ph/2);x.lineTo(px+pw,py+ph/2);x.stroke();
  x.beginPath();x.arc(px+pw/2,py+ph/2,100,0,7);x.stroke();
- x.font="700 23px Arial, sans-serif";x.fillStyle="#7a1236";x.textBaseline="middle";x.fillText("ratethevilla.com",px+pw/2,py+ph/2);x.textBaseline="alphabetic";
+ x.font="700 21px Arial, sans-serif";x.textBaseline="middle";x.textAlign="center";var tw=x.measureText("ratethevilla.com").width+26,cx=px+pw/2,cy=py+ph/2;x.fillStyle="rgba(255,255,255,.9)";x.beginPath();if(x.roundRect)x.roundRect(cx-tw/2,cy-18,tw,36,18);else x.rect(cx-tw/2,cy-18,tw,36);x.fill();x.fillStyle="#670e36";x.fillText("ratethevilla.com",cx,cy);x.textAlign="start";x.textBaseline="alphabetic";
  x.strokeRect(px+pw*.22,py,pw*.56,ph*.15);x.strokeRect(px+pw*.22,py+ph*.85,pw*.56,ph*.15);
  x.restore();
  for(var i=0;i<pos.length;i++){
