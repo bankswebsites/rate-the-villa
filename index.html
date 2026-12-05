@@ -316,6 +316,8 @@ html{font-size:118%}
 </main>
 <script>
 var M=[
+{id:"cry",d:"Sat 5 Dec",h:"Aston Villa",a:"Crystal Palace",hs:3,as:3,o:"Crystal Palace",ven:"H",r:"D",st:"66% · 22–4 · 8–3",
+ gk:["Suzuki"],df:["Cash","Lindelöf","Torres","Maatsen","Harwood-Bellis"],mf:["Gomes","McGinn","Buendia","Manzambi"],fw:["Jackson"],bn:["Alysson","Mbaye","Goretzka","Madjo","Barkley","Cisse"],on:{"Alysson":["46′","Manzambi"],"Mbaye":["46′","Cash"],"Goretzka":["60′","Gomes"],"Madjo":["60′","Jackson"],"Barkley":["78′","McGinn"]},off:{"Manzambi":["46′","Alysson"],"Cash":["46′","Mbaye"],"Gomes":["60′","Goretzka"],"Jackson":["60′","Madjo"],"McGinn":["78′","Barkley"]}},
 {id:"eve",d:"Wed 2 Dec",h:"Aston Villa",a:"Everton",hs:2,as:1,o:"Everton",ven:"H",r:"W",st:"59% · 12–11 · 3–3",
  gk:["Suzuki"],df:["Cash","Lindelöf","Torres","Maatsen"],mf:["Kamara","Gomes","Alysson","McGinn","Manzambi"],fw:["Jackson"],bn:["Harwood-Bellis","Mings","Barkley","Buendia","Mbaye","Goretzka","Madjo","Bizot","Hemmings"],on:{"Buendia":["46′","Kamara"],"Harwood-Bellis":["46′","Alysson"],"Goretzka":["74′","Gomes"],"Madjo":["75′","Jackson"],"Mbaye":["85′","Manzambi"]},off:{"Kamara":["46′","Buendia"],"Alysson":["46′","Harwood-Bellis"],"Gomes":["74′","Goretzka"],"Jackson":["75′","Madjo"],"Manzambi":["85′","Mbaye"]}},
 {id:"ips",d:"Sat 28 Nov",h:"Ipswich",a:"Aston Villa",hs:2,as:2,o:"Ipswich",ven:"A",r:"D",st:"67% · 15–11 · 8–5",
@@ -708,8 +710,8 @@ function wire(){
  if(location.hash==="#lineup")showView("line");
 }
 var TEAMS=[["AVL","Aston Villa"],["MCI","Man City"],["NEW","Newcastle"],["BRE","Brentford"],["TOT","Spurs"],["NFO","Nottingham Forest"],["FUL","Fulham"],["MUN","Man United"],["SUN","Sunderland"],["IPS","Ipswich"],["HUL","Hull City"],["ARS","Arsenal"],["BRI","Brighton"],["EVE","Everton"],["CRY","Crystal Palace"],["COV","Coventry"],["LEE","Leeds"],["LFC","Liverpool"],["BOU","Bournemouth"],["BRU","Club Brugge"],["FEN","Fenerbahçe"],["VIK","Viking"],["BAR","Barcelona"],["GAL","Galatasaray"],["PSG","PSG"],["BVB","Dortmund"],["SLA","Slavia Prague"]];
-var OC={"eve":"EVE","ips":"IPS","gal":"GAL","sun":"SUN","mun":"MUN","bar":"BAR","ful":"FUL","mci":"MCI","new":"NEW","bre":"BRE","tot":"TOT","nfo":"NFO","hul":"HUL","ars":"ARS","bri":"BRI","vik":"VIK","fen":"FEN"};
-var NC={"Everton":"EVE","Ipswich":"IPS","Galatasaray":"GAL","Sunderland":"SUN","Barcelona":"BAR","Fulham":"FUL","Aston Villa":"AVL","Man City":"MCI","Newcastle":"NEW","Brentford":"BRE","Spurs":"TOT","Nottingham Forest":"NFO","Hull City":"HUL","Arsenal":"ARS","Brighton":"BRI","Viking":"VIK","Fenerbahçe":"FEN"};
+var OC={"cry":"CRY","eve":"EVE","ips":"IPS","gal":"GAL","sun":"SUN","mun":"MUN","bar":"BAR","ful":"FUL","mci":"MCI","new":"NEW","bre":"BRE","tot":"TOT","nfo":"NFO","hul":"HUL","ars":"ARS","bri":"BRI","vik":"VIK","fen":"FEN"};
+var NC={"Crystal Palace":"CRY","Everton":"EVE","Ipswich":"IPS","Galatasaray":"GAL","Sunderland":"SUN","Barcelona":"BAR","Fulham":"FUL","Aston Villa":"AVL","Man City":"MCI","Newcastle":"NEW","Brentford":"BRE","Spurs":"TOT","Nottingham Forest":"NFO","Hull City":"HUL","Arsenal":"ARS","Brighton":"BRI","Viking":"VIK","Fenerbahçe":"FEN"};
 var FXC=["FUL","MUN","SUN","IPS"];
 var logos={},assetsNs=null,isEd=false;
 function lg(c){if(c!=="AVL")return"";var u=logos[c];return u&&/^(https?:\/\/|(players|teams)\/[\w.-]+$)/.test(u)?'<img class="lg" src="'+u+'" alt="" loading="lazy">':""}
@@ -770,7 +772,7 @@ var F=[
 ["2026-11-24","5:45pm","GAL","Galatasaray","A","UCL","0–1"],
 ["2026-11-28","5:30pm","IPS","Ipswich","A","PL","2–2"],
 ["2026-12-02","8:15pm","EVE","Everton","H","PL","2–1"],
-["2026-12-05","3:00pm","CRY","Crystal Palace","H","PL"],
+["2026-12-05","3:00pm","CRY","Crystal Palace","H","PL","3–3"],
 ["2026-12-08","8:00pm","PSG","PSG","H","UCL"],
 ["2026-12-13","4:30pm","COV","Coventry","A","PL"],
 ["2026-12-21","8:00pm","CFC","Chelsea","A","PL"],
