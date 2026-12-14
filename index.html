@@ -126,8 +126,9 @@ section[hidden]{display:none}
 .lv{color:#fff;background:#d93a3a;border-radius:6px;padding:1px 6px;font-weight:700;font-size:.7rem;text-transform:uppercase}
 .subn{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.8rem;margin:-2px 0 6px}
 .subn b{color:var(--fg);font-weight:700}
-.gl{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-size:.9em;line-height:1;font-weight:400;vertical-align:middle}
-.gl b{font-size:.78em;font-weight:700}
+.phc{flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.phc .ph{flex:none;width:100%}
+.gl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:1.05rem;line-height:1}
 .soonbox{border:1px dashed var(--line);border-radius:16px;padding:34px 18px;text-align:center;background:var(--card)}
 .soonbox b{display:block;font-size:1.15rem;margin-bottom:6px}
 .soonbox span{color:var(--mut);font-size:.9rem}
@@ -207,7 +208,7 @@ html{font-size:118%}
 .layout{grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
 #cards{grid-column:1;grid-row:1}
 .side{grid-column:2;grid-row:1;position:sticky;top:16px}
-.ph{flex-basis:130px;height:180px}
+.phc{flex-basis:130px}.ph{height:180px}
 .g button{min-height:52px}
 .st{width:46px;height:46px;flex-basis:46px}
 }
@@ -415,8 +416,10 @@ function render(){
   var card=el("div","card");
   var ph=el("div","ph",'<span class="bd">'+BD[posOf(n)]+'</span>'+phHtml(n));
   if(false){var lab=document.createElement("label");lab.className="up";lab.textContent=pics[pk(n)]?"Change photo":"Add photo";var inp=document.createElement("input");inp.type="file";inp.accept="image/png,image/jpeg,image/webp";inp.onchange=function(){upPhoto(n,inp.files&&inp.files[0])};lab.appendChild(inp);ph.appendChild(lab)}
-  card.appendChild(ph);
-  var rt=el("div","rt");var gn=(GOALS[cur.id]||{})[n],h2=el("h2","",n);if(gn){var gi=el("span","gl","⚽"+(gn>1?"<b>×"+gn+"</b>":""));gi.title=gn+(gn>1?" goals":" goal");h2.appendChild(gi)}rt.appendChild(h2);var sw=cur.on&&cur.on[n]?["u",cur.on[n]]:cur.off&&cur.off[n]?["d",cur.off[n]]:null;
+  var gn=(GOALS[cur.id]||{})[n],col=el("div","phc");col.appendChild(ph);
+  if(gn){var gr=el("div","gl","⚽".repeat(gn));gr.title=gn+(gn>1?" goals":" goal");col.appendChild(gr)}
+  card.appendChild(col);
+  var rt=el("div","rt");rt.appendChild(el("h2","",n));var sw=cur.on&&cur.on[n]?["u",cur.on[n]]:cur.off&&cur.off[n]?["d",cur.off[n]]:null;
   if(sw)rt.appendChild(el("div","subn",'<i class="ar '+sw[0]+'"><svg viewBox="0 0 12 12" width="11" height="11"><path d="'+(sw[0]==="u"?"M6 10V2M2.5 5.5 6 2l3.5 3.5":"M6 2v8M2.5 6.5 6 10l3.5-3.5")+'" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>'+sw[1][0]+'</b>'+(sw[0]==="u"?"for ":"for ")+sw[1][1]));
   var g=el("div","g");
   for(var i=1;i<=10;i++)(function(i){
