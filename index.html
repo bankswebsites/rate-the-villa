@@ -130,6 +130,40 @@ section[hidden]{display:none}
 .phc .ph{flex:none;width:100%}
 .gl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;font-size:1.05rem;line-height:1}
 .gl b{font-size:1.05rem;font-weight:700;margin-left:0}
+.moreb{display:block;width:100%;margin:14px 0 0;border:1px solid var(--line);background:var(--claret);color:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer}
+.moreb.bk{width:auto;background:var(--card);margin:0 0 12px;padding:8px 14px;font-weight:600}
+.sth{margin:0;font-family:var(--hd);font-size:1.7rem;color:var(--claret);letter-spacing:.02em}
+.stt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.stt div{background:var(--card);border-radius:12px;padding:12px 8px;text-align:center}
+.stt b{display:block;font-family:var(--hd);font-size:1.7rem;line-height:1.1}
+.stt small{color:var(--mut);font-size:.72rem}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.stc{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.stc h3{margin:0 0 10px;font-size:1rem}
+.stc.wide{grid-column:1/-1}
+.sr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.88rem}
+.sr:first-of-type{border-top:0}
+.sr .rk{width:1.4em;color:var(--mut);font-weight:700;text-align:center}
+.sr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .nm small{display:block;color:var(--mut);font-size:.72rem}
+.sr .vl{font-weight:700;white-space:nowrap}
+.sr .bar{flex:0 0 70px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.sr .bar u{display:block;height:100%;background:var(--claret)}
+.av{position:relative;flex:0 0 34px;height:34px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12)}
+.av svg{position:absolute;inset:0;width:100%;height:100%}
+.av .pimg{width:100%;height:100%;object-fit:cover;transform:scale(1.5);transform-origin:50% 10%}
+.dist{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.dist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.7rem;color:var(--mut)}
+.dist u{display:block;width:100%;background:var(--claret);border-radius:4px 4px 0 0;min-height:2px}
+.dist span{margin-top:4px}.dist em{font-style:normal;color:var(--fg);font-weight:700;margin-bottom:2px}
+.stbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.stbl th,.stbl td{padding:7px 6px;text-align:right;border-top:1px solid var(--line)}
+.stbl th:first-child,.stbl td:first-child{text-align:left}
+.stbl th{border-top:0;color:var(--mut);font-weight:600;font-size:.72rem;cursor:pointer;white-space:nowrap}
+.stbl th.on{color:var(--fg)}
+.stbl td:first-child{display:flex;align-items:center;gap:8px}
+.stwrap{overflow-x:auto}
+@media(max-width:640px){.stg{grid-template-columns:1fr}.stt{grid-template-columns:repeat(2,1fr)}}
 .soonbox{border:1px dashed var(--line);border-radius:16px;padding:34px 18px;text-align:center;background:var(--card)}
 .soonbox b{display:block;font-size:1.15rem;margin-bottom:6px}
 .soonbox span{color:var(--mut);font-size:.9rem}
@@ -292,7 +326,8 @@ html{font-size:118%}
 <div class="bw" id="bw"></div>
 <p class="note" id="voters"></p>
 <p class="note" id="msg"></p>
-<div class="shr2" id="shr2" hidden><button id="shareBtn2" type="button">Share my ratings</button></div></aside>
+<div class="shr2" id="shr2" hidden><button id="shareBtn2" type="button">Share my ratings</button></div>
+<button class="moreb" id="moreStats" type="button">Show more site stats</button></aside>
 <div id="cards"></div>
 </div>
 <h3 style="margin-top:22px">Fixtures</h3>
@@ -311,6 +346,11 @@ html{font-size:118%}
 </div>
 <div class="lbact"><button id="lbClear">Clear</button><button id="lbSaveImg">Save image</button><button id="lbShare" class="pri">Share my lineup</button></div>
 </div>
+</section>
+<section id="vStats" hidden>
+<button class="moreb bk" id="statsBack" type="button">← Back to ratings</button>
+<h2 class="sth">Site stats</h2><p class="sub">Every rating and Man of the Match vote cast on Rate the Villa, all season.</p>
+<div id="stBody"><p class="note">Loading stats…</p></div>
 </section>
 <section id="vChat" hidden>
 <p class="sub">Talk about the game with other fans. Keep it friendly and about the football.</p>
@@ -481,15 +521,64 @@ function voteMotm(n){
 }
 var YT_LIVE="3xyrymh2GII";/* paste the YouTube live stream video ID here, e.g. "dQw4w9WgXcQ" */
 var view="rate",chatLoaded=false;
+var SS=null;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function statsLoad(){
+ if(SS){statsRender();}
+ if(!db)return;
+ db.rpc("get_site_stats").then(function(r){if(r.data){SS=r.data;statsRender()}else if(!SS)document.getElementById("stBody").innerHTML='<p class="note">Couldn’t load stats right now. Try again soon.</p>'}).catch(function(){})
+}
+var stSort="avg";
+function mLabel(id){for(var i=0;i<M.length;i++)if(M[i].id===id){var m=M[i];return {m:m,t:(m.ven==="H"?"v ":"@ ")+m.o+" · "+(m.ven==="H"?m.hs+"–"+m.as:m.as+"–"+m.hs),d:m.d}}return {m:null,t:id,d:""}}
+function statsRender(){
+ var d=SS,box=document.getElementById("stBody");if(!d||!box)return;
+ var P={},MT={};
+ (d.r||[]).forEach(function(x){var p=P[x.p]=P[x.p]||{n:0,s:0,mo:0,g:0,ms:0};p.n+=x.n;p.s+=x.s;p.ms++;var t=MT[x.m]=MT[x.m]||{n:0,s:0};t.n+=x.n;t.s+=x.s});
+ (d.mo||[]).forEach(function(x){var p=P[x.p]=P[x.p]||{n:0,s:0,mo:0,g:0,ms:0};p.mo+=x.n});
+ Object.keys(GOALS).forEach(function(id){var g=GOALS[id];Object.keys(g).forEach(function(n){if(P[n])P[n].g+=g[n]})});
+ var names=Object.keys(P).filter(function(n){return P[n].n>0});
+ names.forEach(function(n){P[n].a=P[n].s/P[n].n});
+ var matches=Object.keys(MT).length;
+ var h='<div class="stt"><div><b>'+(d.total||0)+'</b><small>ratings cast</small></div><div><b>'+(d.voters||0)+'</b><small>fans voted</small></div><div><b>'+(d.motm||0)+'</b><small>MOTM votes</small></div><div><b>'+matches+'</b><small>matches rated</small></div></div>';
+ function av(n){return '<span class="av">'+phHtml(n)+'</span>'}
+ function row(i,n,sub,val,pct){return '<div class="sr"><span class="rk">'+(i+1)+'</span>'+av(n)+'<span class="nm">'+esc(n)+(sub?'<small>'+sub+'</small>':'')+'</span>'+(pct!=null?'<span class="bar"><u style="width:'+pct+'%"></u></span>':'')+'<span class="vl">'+val+'</span></div>'}
+ h+='<div class="stg">';
+ var top=names.slice().sort(function(a,b){return P[b].a-P[a].a||P[b].n-P[a].n}).slice(0,8);
+ h+='<div class="stc"><h3>Highest rated players</h3>'+(top.length?top.map(function(n,i){return row(i,n,P[n].n+(P[n].n===1?" rating":" ratings"),P[n].a.toFixed(2),P[n].a*10)}).join(""):'<p class="note">No ratings yet.</p>')+'</div>';
+ var mo=Object.keys(P).filter(function(n){return P[n].mo>0}).sort(function(a,b){return P[b].mo-P[a].mo}).slice(0,8);
+ var mx=mo.length?P[mo[0]].mo:1;
+ h+='<div class="stc"><h3>Man of the Match leaders</h3>'+(mo.length?mo.map(function(n,i){return row(i,n,"",P[n].mo+" ★",P[n].mo/mx*100)}).join(""):'<p class="note">No MOTM votes yet.</p>')+'</div>';
+ var pm=(d.r||[]).filter(function(x){return x.n>=2});if(pm.length<3)pm=(d.r||[]).slice();
+ pm=pm.sort(function(a,b){return b.s/b.n-a.s/a.n||b.n-a.n}).slice(0,6);
+ h+='<div class="stc"><h3>Best single performances</h3>'+pm.map(function(x,i){var L=mLabel(x.m);return row(i,x.p,esc(L.t)+" · "+x.n+(x.n===1?" vote":" votes"),(x.s/x.n).toFixed(1),x.s/x.n*10)}).join("")+'</div>';
+ var ml=Object.keys(MT).map(function(id){return {id:id,a:MT[id].s/MT[id].n,n:MT[id].n}}).sort(function(a,b){return b.a-a.a});
+ h+='<div class="stc"><h3>Team rating by match</h3>'+ml.slice(0,8).map(function(x,i){var L=mLabel(x.id);return '<div class="sr"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(L.t)+'<small>'+esc(L.d)+' · '+x.n+' ratings</small></span><span class="bar"><u style="width:'+x.a*10+'%"></u></span><span class="vl">'+x.a.toFixed(2)+'</span></div>'}).join("")+(ml.length>8?'<p class="note">Lowest: '+esc(mLabel(ml[ml.length-1].id).t)+' ('+ml[ml.length-1].a.toFixed(2)+')</p>':"")+'</div>';
+ var dist={};(d.d||[]).forEach(function(x){dist[x.k]=x.n});var dm=1;for(var k=1;k<=10;k++)dm=Math.max(dm,dist[k]||0);
+ h+='<div class="stc wide"><h3>How fans rate (all ratings)</h3><div class="dist">';
+ for(var k=1;k<=10;k++){var c=dist[k]||0;h+='<div><em>'+(c||"")+'</em><u style="height:'+(c/dm*85)+'%"></u><span>'+k+'</span></div>'}
+ h+='</div></div>';
+ var allg={};Object.keys(GOALS).forEach(function(id){Object.keys(GOALS[id]).forEach(function(n){allg[n]=(allg[n]||0)+GOALS[id][n]})});
+ var scn=Object.keys(allg).sort(function(a,b){return allg[b]-allg[a]}).slice(0,8);
+ h+='<div class="stc wide"><h3>Top scorers this season</h3>'+scn.map(function(n,i){return row(i,n,P[n]?"fan rating "+P[n].a.toFixed(2):"",allg[n]+" ⚽",allg[n]/allg[scn[0]]*100)}).join("")+'</div>';
+ var sorters={avg:function(n){return P[n].a},n:function(n){return P[n].n},mo:function(n){return P[n].mo},g:function(n){return P[n].g}};
+ var all=names.slice().sort(function(a,b){return sorters[stSort](b)-sorters[stSort](a)||P[b].n-P[a].n});
+ function th(k,t){return '<th data-k="'+k+'" class="'+(stSort===k?"on":"")+'">'+t+(stSort===k?" ▾":"")+'</th>'}
+ h+='<div class="stc wide"><h3>All players</h3><div class="stwrap"><table class="stbl"><tr><th>Player</th>'+th("avg","Avg")+th("n","Ratings")+th("mo","MOTM")+th("g","Goals")+'</tr>'+all.map(function(n){return '<tr><td>'+av(n)+esc(n)+'</td><td>'+P[n].a.toFixed(2)+'</td><td>'+P[n].n+'</td><td>'+P[n].mo+'</td><td>'+P[n].g+'</td></tr>'}).join("")+'</table></div></div>';
+ h+='</div>';
+ box.innerHTML=h;
+ var ths=box.querySelectorAll(".stbl th[data-k]");for(var i=0;i<ths.length;i++)ths[i].onclick=function(){stSort=this.getAttribute("data-k");statsRender()};
+}
 function showView(v){
  view=v;
  document.getElementById("vRate").hidden=v!=="rate";
  document.getElementById("vLine").hidden=v!=="line";
  document.getElementById("vChat").hidden=v!=="chat";
+ document.getElementById("vStats").hidden=v!=="stats";
  document.getElementById("tR").className=v==="rate"?"on":"";
  document.getElementById("tL").className=v==="line"?"on":"";
  document.getElementById("tC").className=v==="chat"?"on":"";
  if(v==="line")lbRender();
+ if(v==="stats"){statsLoad();window.scrollTo(0,0)}
  if(v==="chat"&&!chatLoaded){
   var box=document.getElementById("ytBox");
   if(YT_LIVE){
@@ -717,6 +806,8 @@ function wire(){
  document.getElementById("tR").onclick=function(){showView("rate")};
  document.getElementById("tL").onclick=function(){showView("line")};
  document.getElementById("tC").onclick=function(){showView("chat")};
+ document.getElementById("moreStats").onclick=function(){showView("stats")};document.getElementById("statsBack").onclick=function(){showView("rate")};
+ if(location.hash==="#stats")showView("stats");
  if(location.hash==="#chat")showView("chat");
  if(location.hash==="#lineup")showView("line");
 }
