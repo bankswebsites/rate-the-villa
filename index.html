@@ -547,6 +547,8 @@ function statsRender(){
  h+='<div class="stg">';
  var top=names.slice().sort(function(a,b){return P[b].a-P[a].a||P[b].n-P[a].n}).slice(0,8);
  h+='<div class="stc"><h3>Highest rated players</h3>'+(top.length?top.map(function(n,i){return row(i,n,P[n].n+(P[n].n===1?" rating":" ratings"),P[n].a.toFixed(2),P[n].a*10)}).join(""):'<p class="note">No ratings yet.</p>')+'</div>';
+ var bot=names.slice().sort(function(a,b){return P[a].a-P[b].a||P[b].n-P[a].n}).slice(0,8);
+ h+='<div class="stc"><h3>Lowest rated players</h3>'+(bot.length?bot.map(function(n,i){return row(i,n,P[n].n+(P[n].n===1?" rating":" ratings"),P[n].a.toFixed(2),P[n].a*10)}).join(""):'<p class="note">No ratings yet.</p>')+'</div>';
  var mo=Object.keys(P).filter(function(n){return P[n].mo>0}).sort(function(a,b){return P[b].mo-P[a].mo}).slice(0,8);
  var mx=mo.length?P[mo[0]].mo:1;
  h+='<div class="stc"><h3>Man of the Match leaders</h3>'+(mo.length?mo.map(function(n,i){return row(i,n,"",P[n].mo+" ★",P[n].mo/mx*100)}).join(""):'<p class="note">No MOTM votes yet.</p>')+'</div>';
@@ -559,9 +561,6 @@ function statsRender(){
  h+='<div class="stc wide"><h3>How fans rate (all ratings)</h3><div class="dist">';
  for(var k=1;k<=10;k++){var c=dist[k]||0;h+='<div><em>'+(c||"")+'</em><u style="height:'+(c/dm*85)+'%"></u><span>'+k+'</span></div>'}
  h+='</div></div>';
- var allg={};Object.keys(GOALS).forEach(function(id){Object.keys(GOALS[id]).forEach(function(n){allg[n]=(allg[n]||0)+GOALS[id][n]})});
- var scn=Object.keys(allg).sort(function(a,b){return allg[b]-allg[a]}).slice(0,8);
- h+='<div class="stc wide"><h3>Top scorers this season</h3>'+scn.map(function(n,i){return row(i,n,P[n]?"fan rating "+P[n].a.toFixed(2):"",allg[n]+" ⚽",allg[n]/allg[scn[0]]*100)}).join("")+'</div>';
  var sorters={avg:function(n){return P[n].a},n:function(n){return P[n].n},mo:function(n){return P[n].mo},g:function(n){return P[n].g}};
  var all=names.slice().sort(function(a,b){return sorters[stSort](b)-sorters[stSort](a)||P[b].n-P[a].n});
  function th(k,t){return '<th data-k="'+k+'" class="'+(stSort===k?"on":"")+'">'+t+(stSort===k?" ▾":"")+'</th>'}
