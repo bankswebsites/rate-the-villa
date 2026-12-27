@@ -362,6 +362,8 @@ html{font-size:118%}
 </main>
 <script>
 var M=[
+{id:"lee",d:"Sat 26 Dec",h:"Aston Villa",a:"Leeds",hs:2,as:0,o:"Leeds",ven:"H",r:"W",st:"59% · 18–9 · 6–4",
+ gk:["Suzuki"],df:["Cash","Harwood-Bellis","Mings","Maatsen"],mf:["Kamara","Barkley","McGinn","Buendia","Manzambi"],fw:["Jackson"],bn:["Wan-Bissaka","Mbaye","Madjo","Ruggeri","Hemmings","Cisse"],on:{"Wan-Bissaka":["66′","Cash"],"Mbaye":["66′","Buendia"],"Madjo":["77′","Jackson"],"Ruggeri":["90+2′","Maatsen"],"Hemmings":["90+2′","McGinn"]},off:{"Cash":["66′","Wan-Bissaka"],"Buendia":["66′","Mbaye"],"Jackson":["77′","Madjo"],"Maatsen":["90+2′","Ruggeri"],"McGinn":["90+2′","Hemmings"]}},
 {id:"cfc",d:"Mon 21 Dec",h:"Chelsea",a:"Aston Villa",hs:0,as:2,o:"Chelsea",ven:"A",r:"W",st:"33% · 8–18 · 4–5",
  gk:["Suzuki"],df:["Cash","Harwood-Bellis","Torres","Maatsen"],mf:["Kamara","Gomes","McGinn","Manzambi"],fw:["Alysson","Jackson"],bn:["Mbaye","Mings","Buendia","Barkley","Wan-Bissaka","Madjo","Cisse","Ruggeri"],on:{"Mbaye":["73′","Alysson"],"Mings":["77′","Cash"],"Buendia":["77′","Manzambi"],"Barkley":["88′","McGinn"],"Wan-Bissaka":["88′","Jackson"]},off:{"Alysson":["73′","Mbaye"],"Cash":["77′","Mings"],"Manzambi":["77′","Buendia"],"McGinn":["88′","Barkley"],"Jackson":["88′","Wan-Bissaka"]}},
 {id:"cov",d:"Sun 13 Dec",h:"Coventry",a:"Aston Villa",hs:0,as:6,o:"Coventry",ven:"A",r:"W",st:"45% · 14–13 · 8–0",
@@ -412,7 +414,7 @@ var STAR=function(on){return '<svg viewBox="0 0 24 24" width="22" height="22" ar
 var cur=M[0],db=null,uid=null,canVote=false,msg="",votes=[],mine={},motm=[],mineM={};
 function norm(r){r=r||{};var k=Object.keys(r);if(k.length&&typeof r[k[0]]==="number")return {mci:r};return r}
 function names(){return [].concat(cur.gk,cur.df,cur.mf,cur.fw,cur.bn||[])}
-var GOALS={cfc:{Alysson:2},cov:{Jackson:3,Manzambi:1,Alysson:2},psg:{Goretzka:1},cry:{Alysson:1,Madjo:1,Mbaye:1},eve:{Gomes:1,Madjo:1},ips:{Alysson:1,Gomes:1},mun:{Alysson:1,Jackson:1,McGinn:1,Goretzka:1},ful:{Jackson:1},mci:{Jackson:2},new:{Manzambi:1},bre:{Jackson:1,McGinn:1},tot:{Manzambi:1,Jackson:1,Buendia:1},nfo:{Alysson:1},vik:{Barkley:1,Buendia:1},fen:{Manzambi:1,Jackson:2,Barkley:2,Abraham:1}};
+var GOALS={lee:{Jackson:1},cfc:{Alysson:2},cov:{Jackson:3,Manzambi:1,Alysson:2},psg:{Goretzka:1},cry:{Alysson:1,Madjo:1,Mbaye:1},eve:{Gomes:1,Madjo:1},ips:{Alysson:1,Gomes:1},mun:{Alysson:1,Jackson:1,McGinn:1,Goretzka:1},ful:{Jackson:1},mci:{Jackson:2},new:{Manzambi:1},bre:{Jackson:1,McGinn:1},tot:{Manzambi:1,Jackson:1,Buendia:1},nfo:{Alysson:1},vik:{Barkley:1,Buendia:1},fen:{Manzambi:1,Jackson:2,Barkley:2,Abraham:1}};
 var BPOS={"Hemmings":"FW","Mbaye":"FW","Madjo":"FW","Alysson":"FW","Barkley":"MF","Bogarde":"MF","Goretzka":"MF","Kamara":"MF","Gomes":"MF","Wright":"GK","Harwood-Bellis":"DF","Bizot":"GK","Mings":"DF","Buendia":"MF","Garnacho":"FW","Abraham":"FW","Cisse":"DF","McGinn":"MF","Cash":"DF","Wan-Bissaka":"DF","Torres":"DF"};
 function posOf(n){if(cur.bn&&cur.bn.indexOf(n)>=0)return BPOS[n]||"MF";return cur.gk.indexOf(n)>=0?"GK":cur.df.indexOf(n)>=0?"DF":cur.mf.indexOf(n)>=0?"MF":"FW"}
 var RC={},MC={},VC={};
@@ -815,8 +817,8 @@ function wire(){
  if(location.hash==="#lineup")showView("line");
 }
 var TEAMS=[["AVL","Aston Villa"],["MCI","Man City"],["NEW","Newcastle"],["BRE","Brentford"],["TOT","Spurs"],["NFO","Nottingham Forest"],["FUL","Fulham"],["MUN","Man United"],["SUN","Sunderland"],["IPS","Ipswich"],["HUL","Hull City"],["ARS","Arsenal"],["BRI","Brighton"],["EVE","Everton"],["CRY","Crystal Palace"],["COV","Coventry"],["LEE","Leeds"],["LFC","Liverpool"],["BOU","Bournemouth"],["BRU","Club Brugge"],["FEN","Fenerbahçe"],["VIK","Viking"],["BAR","Barcelona"],["GAL","Galatasaray"],["PSG","PSG"],["BVB","Dortmund"],["SLA","Slavia Prague"]];
-var OC={"cfc":"CFC","cov":"COV","psg":"PSG","cry":"CRY","eve":"EVE","ips":"IPS","gal":"GAL","sun":"SUN","mun":"MUN","bar":"BAR","ful":"FUL","mci":"MCI","new":"NEW","bre":"BRE","tot":"TOT","nfo":"NFO","hul":"HUL","ars":"ARS","bri":"BRI","vik":"VIK","fen":"FEN"};
-var NC={"Chelsea":"CFC","Coventry":"COV","PSG":"PSG","Crystal Palace":"CRY","Everton":"EVE","Ipswich":"IPS","Galatasaray":"GAL","Sunderland":"SUN","Barcelona":"BAR","Fulham":"FUL","Aston Villa":"AVL","Man City":"MCI","Newcastle":"NEW","Brentford":"BRE","Spurs":"TOT","Nottingham Forest":"NFO","Hull City":"HUL","Arsenal":"ARS","Brighton":"BRI","Viking":"VIK","Fenerbahçe":"FEN"};
+var OC={"lee":"LEE","cfc":"CFC","cov":"COV","psg":"PSG","cry":"CRY","eve":"EVE","ips":"IPS","gal":"GAL","sun":"SUN","mun":"MUN","bar":"BAR","ful":"FUL","mci":"MCI","new":"NEW","bre":"BRE","tot":"TOT","nfo":"NFO","hul":"HUL","ars":"ARS","bri":"BRI","vik":"VIK","fen":"FEN"};
+var NC={"Leeds":"LEE","Chelsea":"CFC","Coventry":"COV","PSG":"PSG","Crystal Palace":"CRY","Everton":"EVE","Ipswich":"IPS","Galatasaray":"GAL","Sunderland":"SUN","Barcelona":"BAR","Fulham":"FUL","Aston Villa":"AVL","Man City":"MCI","Newcastle":"NEW","Brentford":"BRE","Spurs":"TOT","Nottingham Forest":"NFO","Hull City":"HUL","Arsenal":"ARS","Brighton":"BRI","Viking":"VIK","Fenerbahçe":"FEN"};
 var FXC=["FUL","MUN","SUN","IPS"];
 var logos={},assetsNs=null,isEd=false;
 function lg(c){if(c!=="AVL")return"";var u=logos[c];return u&&/^(https?:\/\/|(players|teams)\/[\w.-]+$)/.test(u)?'<img class="lg" src="'+u+'" alt="" loading="lazy">':""}
@@ -881,7 +883,7 @@ var F=[
 ["2026-12-08","8:00pm","PSG","PSG","H","UCL","1–1"],
 ["2026-12-13","4:30pm","COV","Coventry","A","PL","6–0"],
 ["2026-12-21","8:00pm","CFC","Chelsea","A","PL","2–0"],
-["2026-12-26","12:30pm","LEE","Leeds","H","PL"],
+["2026-12-26","12:30pm","LEE","Leeds","H","PL","2–0"],
 ["2026-12-30","8:15pm","LFC","Liverpool","H","PL"],
 ["2027-01-02","5:30pm","BOU","Bournemouth","A","PL"],
 ["2027-01-19","8:00pm","BVB","Dortmund","H","UCL"],
