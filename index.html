@@ -429,6 +429,7 @@ function stats(n){
 }
 function mcount(){return MC[cur.id]||{}}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
+function yrOf(d){return /\b(Jan|Feb|Mar|Apr|May|Jun|Jul)\b/.test(d)?2027:2026}
 function gwOf(m){
  if(m.c==="UCL")return "";
  if(!Object.keys(GW).length)gwInit();
@@ -447,7 +448,7 @@ function render(){
  M.slice(0,5).forEach(function(m){
   var b=el("button","chip "+m.r+(m.c?" cl":"")+(m===cur?" on":""),lg(OC[m.id])+"v "+m.o+"<small>"+m.d.split(" ").slice(1).join(" ")+" · "+(m.soon?"8:15pm":m.ven==="H"?m.hs+"–"+m.as:m.as+"–"+m.hs)+"</small>"+(gwOf(m)?"<small>"+gwOf(m).replace(" · ","")+"</small>":""));
   b.onclick=function(){cur=m;render();refresh()};ch.appendChild(b)});
- document.getElementById("mh").innerHTML="<b>"+lg(NC[cur.h])+cur.h+(cur.soon?" v ":" "+cur.hs+"–"+cur.as+" ")+cur.a+lg(NC[cur.a])+"</b><div>"+cur.d+" 2026 · "+(cur.c==="UCL"?"Champions League":"Premier League"+gwOf(cur))+" · "+(cur.ven==="H"?"Home":"Away")+(cur.soon?" · 8:15pm KO":"")+(cur.live?" · <span class=\"lv\">Live</span>":"")+"</div>"+statBoxes();
+ document.getElementById("mh").innerHTML="<b>"+lg(NC[cur.h])+cur.h+(cur.soon?" v ":" "+cur.hs+"–"+cur.as+" ")+cur.a+lg(NC[cur.a])+"</b><div>"+cur.d+" "+yrOf(cur.d)+" · "+(cur.c==="UCL"?"Champions League":"Premier League"+gwOf(cur))+" · "+(cur.ven==="H"?"Home":"Away")+(cur.soon?" · 8:15pm KO":"")+(cur.live?" · <span class=\"lv\">Live</span>":"")+"</div>"+statBoxes();
  var mc=mcount(),list=names(),sum=0,c=0,voters=0,best=null,mt=0;
  voters=VC[cur.id]||0;
  list.forEach(function(n){var s=stats(n);if(s.t){sum+=s.avg;c++}if(mc[n]){mt+=mc[n];if(best===null||mc[n]>mc[best])best=n}});
@@ -751,7 +752,7 @@ function drawShare(logo){
  c.fillStyle="#fff";c.font="700 54px system-ui,sans-serif";
  c.fillText(cur.h+" "+cur.hs+"–"+cur.as+" "+cur.a,60,hy);
  c.fillStyle="#c9b8c4";c.font="400 32px system-ui,sans-serif";
- c.fillText(cur.d+" 2026 · "+(cur.c==="UCL"?"Champions League":"Premier League"),60,hy+50);
+ c.fillText(cur.d+" "+yrOf(cur.d)+" · "+(cur.c==="UCL"?"Champions League":"Premier League"),60,hy+50);
  if(cur.ven!=="H"){c.fillText("",0,0)}
  l.forEach(function(x,i){
   var y=top+i*rowH;
@@ -893,8 +894,18 @@ var F=[
 ["2026-12-26","12:30pm","LEE","Leeds","H","PL","2–0"],
 ["2026-12-30","8:15pm","LFC","Liverpool","H","PL","2–5"],
 ["2027-01-02","5:30pm","BOU","Bournemouth","A","PL"],
+["2027-01-05","7:30pm","EVE","Everton","A","PL"],
+["2027-01-09","5:45pm","BRC","Bristol City","H","FAC"],
+["2027-01-16","5:30pm","MUN","Man United","H","PL"],
 ["2027-01-19","8:00pm","BVB","Dortmund","H","UCL"],
-["2027-01-27","8:00pm","SLA","Slavia Prague","A","UCL"]
+["2027-01-23","3:00pm","FUL","Fulham","A","PL"],
+["2027-01-27","8:00pm","SLA","Slavia Prague","A","UCL"],
+["2027-01-30","3:00pm","IPS","Ipswich","H","PL"],
+["2027-02-06","3:00pm","SUN","Sunderland","A","PL"],
+["2027-02-09","7:30pm","BOU","Bournemouth","H","PL"],
+["2027-02-20","3:00pm","LEE","Leeds","A","PL"],
+["2027-02-28","2:00pm","CFC","Chelsea","H","PL"],
+["2027-03-03","8:00pm","LFC","Liverpool","A","PL"]
 ];
 function fdate(iso){var d=new Date(iso+"T12:00:00"),s=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});return iso.slice(0,4)==="2026"?s:s+" "+iso.slice(0,4)}
 var GW={};
@@ -903,7 +914,7 @@ var FXMORE=false;
 function buildFix(f){
  if(!Object.keys(GW).length)gwInit();
  var bar=document.getElementById("fxf");bar.innerHTML="";
- [["ALL","All"],["PL","Premier League"],["UCL","Champions League"]].forEach(function(o){
+ [["ALL","All"],["PL","Premier League"],["UCL","Champions League"],["FAC","FA Cup"]].forEach(function(o){
   var b=el("button",FF===o[0]?"on":"",o[1]);b.onclick=function(){FF=o[0];buildFix(f)};bar.appendChild(b)});
  var list=F.filter(function(x){return FF==="ALL"||x[5]===FF});
  var up=list.filter(function(x){return !x[6]}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});
@@ -917,7 +928,7 @@ function buildFix(f){
    if(!FXMORE&&shown>=LIM)return;shown++;
    var res="";
    if(x[6]){var p=x[6].split("–"),a=+p[0],b=+p[1];res=a>b?"W":a<b?"L":"D"}
-   f.appendChild(el("div","fr","<div>"+fdate(x[0])+"<small>"+x[1]+"</small></div><div>"+lg(x[2])+"v "+x[3]+" ("+x[4]+")<span class=\"cp"+(x[5]==="UCL"?" u":"")+"\">"+x[5]+(x[5]==="PL"&&GW[x[0]]?" · GW"+GW[x[0]]:"")+"</span></div>"+(x[6]?"<span class=\"rs "+res+"\">"+x[6]+"</span>":"<span></span>")))});
+   f.appendChild(el("div","fr","<div>"+fdate(x[0])+"<small>"+x[1]+"</small></div><div>"+lg(x[2])+"v "+x[3]+" ("+x[4]+")<span class=\"cp"+(x[5]==="UCL"?" u":"")+"\">"+(x[5]==="FAC"?"FA Cup":x[5])+(x[5]==="PL"&&GW[x[0]]?" · GW"+GW[x[0]]:"")+"</span></div>"+(x[6]?"<span class=\"rs "+res+"\">"+x[6]+"</span>":"<span></span>")))});
  }
  sec("Upcoming",up);sec("Results",rs);
  if(total>LIM){var mb=el("button","fxmore",FXMORE?"Show fewer fixtures <span>▲</span>":"Show more fixtures <span>▼</span>");mb.onclick=function(){FXMORE=!FXMORE;buildFix(f)};f.appendChild(mb)}
